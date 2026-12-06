@@ -3,14 +3,18 @@ import { join } from 'node:path';
 
 const BASE_PATH = '/Lyoficon/';
 const FRAME_COUNT = 190;
-const html = await readFile('dist/index.html', 'utf8');
-const scriptPath = html.match(/<script[^>]+src="([^"]+\.js)"/)?.[1];
-const stylesheetPath = html.match(/<link[^>]+href="([^"]+\.css)"/)?.[1];
 
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
   }
+}
+
+function getAssetPaths(html) {
+  return {
+    scriptPath: html.match(/<script[^>]+src="([^"]+\.js)"/)?.[1],
+    stylesheetPath: html.match(/<link[^>]+href="([^"]+\.css)"/)?.[1],
+  };
 }
 
 function assertBaseAsset(path, label) {
@@ -20,41 +24,39 @@ function assertBaseAsset(path, label) {
   );
 }
 
-assertBaseAsset(scriptPath, 'JavaScript');
-assertBaseAsset(stylesheetPath, 'CSS');
+async function verifyBuildOutput() {
+  const html = await readFile('dist/index.html', 'utf8');
+  const { scriptPath, stylesheetPath } = getAssetPaths(html);
+  assertBaseAsset(scriptPath, 'JavaScript');
+  assertBaseAsset(stylesheetPath, 'CSS');
 
-for (const assetPath of [scriptPath, stylesheetPath]) {
-  await access(join('dist', assetPath.slice(BASE_PATH.length)));
+  for (const assetPath of [scriptPath, stylesheetPath]) {
+    await access(join('dist', assetPath.slice(BASE_PATH.length)));
+  }
+
+  const frameFiles = await readdir('dist/frames');
+  const expectedFrames = Array.from(
+    { length: FRAME_COUNT },
+    (_, index) => `${String(index + 1).padStart(4, '0')}.jpg`,
+  );
+  const actualFrames = frameFiles.filter((file) => /^\d{4}\.jpg$/.test(file));
+  assert(
+    actualFrames.length === FRAME_COUNT &&
+      expectedFrames.every((file) => actualFrames.includes(file)),
+    `Expected all ${FRAME_COUNT} frame files in dist/frames.`,
+  );
+
+  console.log(
+    `Verified ${stylesheetPath}, ${scriptPath}, and ${FRAME_COUNT} frames in dist.`,
+  );
 }
 
-const frameFiles = await readdir('dist/frames');
-const expectedFrames = Array.from(
-  { length: FRAME_COUNT },
-  (_, index) => `${String(index + 1).padStart(4, '0')}.jpg`,
-);
-const actualFrames = frameFiles.filter((file) => /^\d{4}\.jpg$/.test(file));
-assert(
-  actualFrames.length === FRAME_COUNT &&
-    expectedFrames.every((file) => actualFrames.includes(file)),
-  `Expected all ${FRAME_COUNT} frame files in dist/frames.`,
-);
-
-console.log(`Verified ${stylesheetPath}, ${scriptPath}, and ${FRAME_COUNT} frames in dist.`);
-
-const urlIndex = process.argv.indexOf('--url');
-if (urlIndex === -1) {
-  process.exit(0);
-}
-
-const siteUrl = process.argv[urlIndex + 1];
-assert(siteUrl, 'A site URL must follow --url.');
-const pageUrl = new URL(siteUrl);
-assert(
-  pageUrl.pathname.endsWith(BASE_PATH),
-  `The site URL must end with ${BASE_PATH}.`,
-);
-
-async function verifyPublishedSite() {
+async function verifyPublishedSite(siteUrl) {
+  const pageUrl = new URL(siteUrl);
+  assert(
+    pageUrl.pathname.endsWith(BASE_PATH),
+    `The site URL must end with ${BASE_PATH}.`,
+  );
   const maxAttempts = 12;
   let lastError = 'The published page did not return a successful response.';
 
@@ -66,12 +68,19 @@ async function verifyPublishedSite() {
       });
       const publishedHtml = await pageResponse.text();
       assert(pageResponse.ok, `Published page returned HTTP ${pageResponse.status}.`);
+      const { scriptPath, stylesheetPath } = getAssetPaths(publishedHtml);
+      assertBaseAsset(scriptPath, 'Published JavaScript');
+      assertBaseAsset(stylesheetPath, 'Published CSS');
       assert(
         publishedHtml.includes(`src="${scriptPath}"`) &&
           publishedHtml.includes(`href="${stylesheetPath}"`),
-        'Published HTML does not reference the current production CSS and JavaScript.',
+        'Published HTML does not reference production CSS and JavaScript.',
       );
 
+      const expectedFrames = Array.from(
+        { length: FRAME_COUNT },
+        (_, index) => `${String(index + 1).padStart(4, '0')}.jpg`,
+      );
       for (const assetPath of [stylesheetPath, scriptPath]) {
         const response = await fetch(new URL(assetPath, pageUrl), {
           cache: 'no-store',
@@ -128,4 +137,11 @@ async function verifyPublishedSite() {
   throw new Error(`Published site verification failed after ${maxAttempts} attempts: ${lastError}`);
 }
 
-await verifyPublishedSite();
+const urlIndex = process.argv.indexOf('--url');
+if (urlIndex === -1) {
+  await verifyBuildOutput();
+} else {
+  const siteUrl = process.argv[urlIndex + 1];
+  assert(siteUrl, 'A site URL must follow --url.');
+  await verifyPublishedSite(siteUrl);
+}
