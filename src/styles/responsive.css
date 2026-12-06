@@ -85,6 +85,26 @@
   }
 }
 
+/* Compact tablet layout (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 28dvh minmax(0, 1fr);
+  }
+
+  .grid-col-center {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .grid-col-left,
+  .grid-col-right {
+    min-width: 0;
+  }
+}
+
 /* Desktop Architectural 3-Column Grid (>= 1024px) */
 @media (min-width: 1024px) {
   .editorial-grid {
