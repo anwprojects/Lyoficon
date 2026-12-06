@@ -1,0 +1,75 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+}
+
+.preloader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-inner {
+  width: min(360px, 84vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preloader-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.preloader-bar-track {
+  width: 100%;
+  height: 2px;
+  background-color: var(--grid-line);
+  overflow: hidden;
+}
+
+.preloader-bar-fill {
+  width: 0%;
+  height: 100%;
+  background-color: var(--accent-blue);
+  transition: width 0.12s linear;
+}
+
+.preloader-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+}
+
+.narrative-block.is-transitioning,
+.telemetry-body.is-transitioning {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.narrative-block,
+.telemetry-body {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader,
+  .narrative-block,
+  .telemetry-body,
+  .callout-layer {
+    transition: none;
+  }
+}

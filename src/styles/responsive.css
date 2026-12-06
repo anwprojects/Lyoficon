@@ -1,0 +1,194 @@
+/* Tablet (768px - 1023px) */
+@media (min-width: 768px) {
+  .top-rail {
+    height: var(--rail-height-desktop);
+    padding: 0 24px;
+  }
+
+  .brand-company,
+  .brand-divider {
+    display: inline;
+  }
+
+  .section-stepper {
+    display: inline-flex;
+  }
+
+  .sticky-viewport {
+    padding-top: var(--rail-height-desktop);
+  }
+
+  .grid-col-center {
+    height: 50dvh;
+  }
+
+  .machine-stage {
+    padding: 16px 24px;
+  }
+
+  .callout-layer {
+    display: block;
+  }
+
+  .grid-col-left {
+    padding: 20px 24px;
+  }
+
+  .section-headline {
+    font-size: clamp(28px, 4vw, 38px);
+  }
+
+  .grid-col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 24px;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .spec-row {
+    border-top: 0;
+    border-left: 1px solid var(--grid-line);
+    padding: 0 0 0 12px;
+  }
+
+  .spec-row:last-child {
+    border-bottom: 0;
+  }
+
+  .process-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .enquiry-section {
+    padding: 72px 24px;
+    scroll-margin-top: var(--rail-height-desktop);
+  }
+
+  .site-footer {
+    padding: 32px 24px;
+  }
+
+  .footer-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Desktop Architectural 3-Column Grid (>= 1024px) */
+@media (min-width: 1024px) {
+  .editorial-grid {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .grid-col-left {
+    order: 1;
+    flex: 0 0 clamp(256px, 21vw, 312px);
+    padding: 24px 24px;
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .grid-col-center {
+    order: 2;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    border-bottom: 0;
+  }
+
+  .machine-stage {
+    padding: 8px 6px;
+  }
+
+  .grid-col-right {
+    order: 3;
+    flex: 0 0 clamp(228px, 18.5vw, 272px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 20px;
+    border-top: 0;
+    border-left: 1px solid var(--grid-line);
+  }
+
+  .section-headline {
+    font-size: clamp(30px, 2.75vw, 44px);
+    line-height: 1.03;
+  }
+
+  .section-subtitle {
+    font-size: 15px;
+    margin-top: 6px;
+  }
+
+  .section-body {
+    font-size: 13.5px;
+    line-height: 1.58;
+  }
+
+  .spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .spec-row {
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .spec-row:last-child {
+    border-bottom: 1px solid var(--grid-line);
+  }
+
+  .process-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .enquiry-section {
+    padding: 96px 40px;
+  }
+
+  .enquiry-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .site-footer {
+    padding: 36px 40px;
+  }
+}
+
+/* Large Editorial Displays (>= 1440px) */
+@media (min-width: 1440px) {
+  .top-rail {
+    padding: 0 40px;
+  }
+
+  .grid-col-left {
+    flex: 0 0 320px;
+    padding: 32px 30px;
+  }
+
+  .grid-col-right {
+    flex: 0 0 280px;
+    padding: 32px 26px;
+  }
+
+  .machine-stage {
+    padding: 12px 10px;
+  }
+}
